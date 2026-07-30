@@ -1,1 +1,516 @@
-hello worldz
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TV Assist — Home Assistant on your TV</title>
+  <meta name="description" content="TV Assist is an Android TV app that puts Home Assistant on the big screen: an overlay control sidebar you summon with your remote, plus rich notifications, cameras, and text-to-speech pushed from HA — 100% local, no cloud." />
+  <meta name="theme-color" content="#18BCF2" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TV Assist — Home Assistant on your TV" />
+  <meta property="og:description" content="Control Home Assistant from the couch with an overlay sidebar, and push notifications, cameras, and text-to-speech to any Android TV. 100% local." />
+  <meta property="og:url" content="https://tvassist.org" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220.7%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235FD8FF%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230E9AD6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M22%2C0%20H78%20A22%2C22%200%200%201%20100%2C22%20V78%20A22%2C22%200%200%201%2078%2C100%20H22%20A22%2C22%200%200%201%200%2C78%20V22%20A22%2C22%200%200%201%2022%2C0%20Z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M35%2C35%20H65%20A15%2C15%200%200%201%2080%2C50%20A15%2C15%200%200%201%2065%2C65%20H35%20A15%2C15%200%200%201%2020%2C50%20A15%2C15%200%200%201%2035%2C35%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M53%2C50%20a12%2C12%200%201%200%2024%2C0%20a12%2C12%200%201%200%20-24%2C0%20Z%22%20fill%3D%22%230E9AD6%22%2F%3E%3C%2Fsvg%3E" />
+
+  <style>
+    :root{
+      --blue:#18BCF2;
+      --blue-600:#039BE5;
+      --blue-700:#0288D1;
+      --ink:#0f1114;
+      --text:#3d4551;
+      --muted:#6b7280;
+      --bg:#ffffff;
+      --bg-alt:#f4f7f9;
+      --card:#ffffff;
+      --border:#e6ebef;
+      --shadow:0 6px 24px rgba(20,40,60,.08);
+      --shadow-lg:0 20px 60px rgba(20,40,60,.14);
+      --radius:16px;
+      --maxw:1140px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --ink:#f3f6f9; --text:#c4cdd6; --muted:#8a95a1;
+        --bg:#111418; --bg-alt:#171b20; --card:#1c2128;
+        --border:#2a313a; --shadow:0 6px 24px rgba(0,0,0,.4); --shadow-lg:0 24px 60px rgba(0,0,0,.5);
+      }
+    }
+    :root[data-theme="dark"]{
+      --ink:#f3f6f9; --text:#c4cdd6; --muted:#8a95a1;
+      --bg:#111418; --bg-alt:#171b20; --card:#1c2128;
+      --border:#2a313a; --shadow:0 6px 24px rgba(0,0,0,.4); --shadow-lg:0 24px 60px rgba(0,0,0,.5);
+    }
+    :root[data-theme="light"]{
+      --ink:#0f1114; --text:#3d4551; --muted:#6b7280;
+      --bg:#ffffff; --bg-alt:#f4f7f9; --card:#ffffff;
+      --border:#e6ebef; --shadow:0 6px 24px rgba(20,40,60,.08); --shadow-lg:0 20px 60px rgba(20,40,60,.14);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; font-family:var(--font); color:var(--text);
+      background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased;
+    }
+    a{color:var(--blue-600); text-decoration:none}
+    a:hover{text-decoration:underline}
+    h1,h2,h3{color:var(--ink); line-height:1.15; margin:0 0 .4em; letter-spacing:-.02em}
+    h1{font-size:clamp(2.2rem,5.2vw,3.6rem); font-weight:800}
+    h2{font-size:clamp(1.7rem,3.4vw,2.4rem); font-weight:800}
+    h3{font-size:1.18rem; font-weight:700}
+    p{margin:0 0 1em}
+    .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+    .eyebrow{color:var(--blue-600); font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:.82rem; margin-bottom:.6rem}
+
+    /* Buttons */
+    .btn{
+      display:inline-flex; align-items:center; gap:.55rem; font-weight:700; font-size:1rem;
+      padding:.8rem 1.35rem; border-radius:999px; border:2px solid transparent; cursor:pointer;
+      transition:transform .12s ease, box-shadow .2s ease, background .2s ease; white-space:nowrap;
+    }
+    .btn:hover{text-decoration:none; transform:translateY(-2px)}
+    .btn-primary{background:var(--blue); color:#04222e; box-shadow:0 8px 20px rgba(24,188,242,.35)}
+    .btn-primary:hover{background:var(--blue-600); color:#04222e}
+    .btn-ghost{background:transparent; color:var(--ink); border-color:var(--border)}
+    .btn-ghost:hover{border-color:var(--blue)}
+
+    /* Header */
+    header.nav{
+      position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter:saturate(180%) blur(12px); border-bottom:1px solid var(--border);
+    }
+    .nav-inner{display:flex; align-items:center; gap:1.2rem; height:66px}
+    .brand{display:flex; align-items:center; gap:.6rem; font-weight:800; color:var(--ink); font-size:1.2rem; letter-spacing:-.02em}
+    .brand:hover{text-decoration:none}
+    .brand .logo{width:34px; height:34px; flex:none}
+    .brand b{color:var(--blue-600)}
+    .nav-links{display:flex; gap:1.6rem; margin-left:1.4rem}
+    .nav-links a{color:var(--text); font-weight:600; font-size:.95rem}
+    .nav-links a:hover{color:var(--blue-600); text-decoration:none}
+    .nav-right{margin-left:auto; display:flex; align-items:center; gap:.7rem}
+    .icon-btn{
+      width:40px; height:40px; display:grid; place-items:center; border-radius:10px;
+      border:1px solid var(--border); background:transparent; color:var(--ink); cursor:pointer;
+    }
+    .icon-btn:hover{border-color:var(--blue)}
+    .nav-toggle{display:none}
+
+    /* Hero */
+    .hero{position:relative; overflow:hidden; padding:72px 0 40px}
+    .hero::before{
+      content:""; position:absolute; inset:0; z-index:-1;
+      background:
+        radial-gradient(900px 400px at 80% -10%, rgba(24,188,242,.20), transparent 60%),
+        radial-gradient(700px 400px at 10% 10%, rgba(3,155,229,.12), transparent 60%);
+    }
+    .hero-grid{display:grid; grid-template-columns:1.05fr 1fr; gap:48px; align-items:center}
+    .hero p.lead{font-size:1.18rem; max-width:36ch}
+    .badges{display:flex; gap:.6rem; flex-wrap:wrap; margin:1.6rem 0}
+    .pill{display:inline-flex; align-items:center; gap:.4rem; font-size:.82rem; font-weight:600; color:var(--muted);
+      background:var(--bg-alt); border:1px solid var(--border); padding:.35rem .7rem; border-radius:999px}
+    .hero-cta{display:flex; gap:.8rem; flex-wrap:wrap; margin-top:.4rem}
+    .hero-sub{font-size:.86rem; color:var(--muted); margin-top:1rem}
+
+    /* TV mockup */
+    .tv{width:100%; max-width:520px; margin:0 auto; filter:drop-shadow(var(--shadow-lg))}
+    .tv-frame{background:#0b0d10; border-radius:18px; padding:14px; border:1px solid #23272e}
+    .tv-screen{border-radius:8px; overflow:hidden; background:#0e1116; aspect-ratio:16/10; position:relative;
+      background-image:linear-gradient(135deg,#12222e,#0a1016)}
+    .tv-screen-shot{aspect-ratio:16/9}
+    .tv-screen img{display:block; width:100%; height:100%; object-fit:cover}
+    .tv-stand{width:120px; height:10px; background:#0b0d10; border-radius:0 0 8px 8px; margin:0 auto}
+    .tv-neck{width:16px; height:20px; background:#0b0d10; margin:0 auto}
+
+    /* Strip */
+    .strip{border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--bg-alt)}
+    .strip .wrap{display:flex; align-items:center; gap:1.4rem; flex-wrap:wrap; justify-content:center; padding:20px 24px; color:var(--muted); font-weight:600; font-size:.9rem}
+
+    /* Sections */
+    section{padding:76px 0}
+    .section-head{text-align:center; max-width:660px; margin:0 auto 48px}
+    .section-head p{color:var(--muted); font-size:1.08rem}
+
+    /* Feature cards */
+    .features{display:grid; grid-template-columns:repeat(3,1fr); gap:22px}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:26px; box-shadow:var(--shadow);
+      transition:transform .15s ease, box-shadow .2s ease, border-color .2s ease}
+    .card:hover{transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:color-mix(in srgb, var(--blue) 40%, var(--border))}
+    .card .ficon{width:48px; height:48px; border-radius:12px; display:grid; place-items:center; margin-bottom:16px;
+      background:linear-gradient(135deg, var(--blue), var(--blue-700))}
+    .card .ficon svg{width:26px; height:26px; color:#fff}
+    .card p{margin:0; color:var(--muted); font-size:.97rem}
+    .card .tag{display:inline-block; margin-top:14px; font-size:.72rem; font-weight:700; color:var(--blue-700);
+      background:color-mix(in srgb, var(--blue) 14%, transparent); padding:.2rem .55rem; border-radius:6px}
+
+    /* How it works */
+    .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; counter-reset:step; margin-top:16px}
+    .step{position:relative; background:var(--bg-alt); border:1px solid var(--border); border-radius:var(--radius); padding:30px 26px}
+    .step::before{counter-increment:step; content:counter(step); position:absolute; top:-18px; left:24px;
+      width:38px; height:38px; border-radius:50%; background:var(--blue); color:#04222e; font-weight:800;
+      display:grid; place-items:center; box-shadow:0 6px 14px rgba(24,188,242,.4)}
+    .step h3{margin-top:8px}
+    .step p{margin:0; color:var(--muted); font-size:.96rem}
+    .step code{background:var(--card); border:1px solid var(--border); border-radius:5px; padding:1px 6px; font-size:.82em; color:var(--blue-700)}
+
+    /* CTA */
+    .cta{background:linear-gradient(135deg, var(--blue-700), var(--blue)); border-radius:24px; padding:56px 40px; text-align:center;
+      color:#04222e; box-shadow:var(--shadow-lg)}
+    .cta h2{color:#04222e}
+    .cta p{color:#053040; max-width:52ch; margin:0 auto 1.6rem; font-weight:500}
+    .cta .btn-primary{background:#04222e; color:#fff; box-shadow:0 8px 20px rgba(0,0,0,.25)}
+    .cta .btn-primary:hover{background:#08303f; color:#fff}
+    .cta .btn-ghost{border-color:rgba(4,34,46,.4); color:#04222e}
+    .cta .btn-ghost:hover{border-color:#04222e}
+
+    /* FAQ */
+    .faq{max-width:760px; margin:0 auto}
+    details{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:2px 20px; margin-bottom:12px; box-shadow:var(--shadow)}
+    details summary{cursor:pointer; font-weight:700; color:var(--ink); padding:16px 0; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:1rem}
+    details summary::-webkit-details-marker{display:none}
+    details summary::after{content:"+"; font-size:1.4rem; color:var(--blue-600); transition:transform .2s}
+    details[open] summary::after{transform:rotate(45deg)}
+    details p{margin:0 0 16px; color:var(--muted)}
+
+    /* Footer */
+    footer{background:var(--bg-alt); border-top:1px solid var(--border); padding:48px 0 32px; margin-top:20px}
+    .foot-grid{display:flex; justify-content:space-between; gap:40px; flex-wrap:wrap}
+    .foot-brand{max-width:300px}
+    .foot-brand p{color:var(--muted); font-size:.92rem; margin-top:.6rem}
+    .foot-cols{display:flex; gap:56px; flex-wrap:wrap}
+    .foot-col h4{color:var(--ink); font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; margin:0 0 14px}
+    .foot-col a{display:block; color:var(--muted); font-size:.94rem; margin-bottom:10px}
+    .foot-col a:hover{color:var(--blue-600); text-decoration:none}
+    .foot-bottom{border-top:1px solid var(--border); margin-top:36px; padding-top:22px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:.86rem}
+    .foot-note{font-size:.8rem; color:var(--muted); max-width:62ch}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .hero-grid{grid-template-columns:1fr; gap:36px}
+      .hero p.lead{max-width:none}
+      .hero .tv{order:-1}
+      .features,.steps{grid-template-columns:1fr 1fr}
+      .nav-links{display:none}
+      .nav-toggle{display:grid}
+    }
+    @media (max-width:600px){
+      .features,.steps{grid-template-columns:1fr}
+      section{padding:56px 0}
+      .cta{padding:40px 22px}
+      .foot-cols{gap:32px}
+    }
+    .mobile-menu{display:none; border-bottom:1px solid var(--border); background:var(--bg)}
+    .mobile-menu.open{display:block}
+    .mobile-menu a{display:block; padding:14px 24px; color:var(--ink); font-weight:600; border-top:1px solid var(--border)}
+    @media (min-width:901px){ .mobile-menu{display:none !important} }
+
+    @media (prefers-reduced-motion: reduce){
+      *{animation:none !important; transition:none !important; scroll-behavior:auto}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="TV Assist home">
+        <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+          <defs><linearGradient id="slabNav" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#5FD8FF"/><stop offset="1" stop-color="#0E9AD6"/></linearGradient></defs>
+          <path d="M22,0 H78 A22,22 0 0 1 100,22 V78 A22,22 0 0 1 78,100 H22 A22,22 0 0 1 0,78 V22 A22,22 0 0 1 22,0 Z" fill="url(#slabNav)"/>
+          <path d="M35,35 H65 A15,15 0 0 1 80,50 A15,15 0 0 1 65,65 H35 A15,15 0 0 1 20,50 A15,15 0 0 1 35,35 Z" fill="#FFFFFF"/>
+          <path d="M53,50 a12,12 0 1 0 24,0 a12,12 0 1 0 -24,0 Z" fill="#0E9AD6"/>
+        </svg>
+        <span>TV&nbsp;<b>Assist</b></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#integration">HA integration</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-right">
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        </button>
+        <a class="btn btn-primary" href="#download">Download</a>
+        <button class="icon-btn nav-toggle" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#integration">HA integration</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </header>
+
+  <a id="top"></a>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Android TV</div>
+        <h1>Home Assistant, on the big screen.</h1>
+        <p class="lead">TV Assist puts a Home Assistant control sidebar over any app — summoned with your remote — and lets Home Assistant push notifications, cameras, and text-to-speech straight to your TV. All over your local network.</p>
+        <div class="badges">
+          <span class="pill">🎛️ Overlay control sidebar</span>
+          <span class="pill">🔔 Push notifications &amp; TTS</span>
+          <span class="pill">🔒 100% local · no cloud</span>
+        </div>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#download">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5V3.5c0-.6.7-1 1.2-.6l14 8.5c.5.3.5 1 0 1.3l-14 8.5c-.5.3-1.2-.1-1.2-.7z"/></svg>
+            Download for Android TV
+          </a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <p class="hero-sub">Free &amp; open source · Works with any Home Assistant instance</p>
+      </div>
+
+      <!-- TV screenshot -->
+      <div class="tv">
+        <div class="tv-frame">
+          <div class="tv-screen tv-screen-shot">
+            <img src="assets/screenshot-home.png" alt="TV Assist running on Android TV: the Home Assistant entity list with a Living Room controls popup showing climate and fan modes." loading="lazy" />
+          </div>
+        </div>
+        <div class="tv-neck"></div>
+        <div class="tv-stand"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRIP -->
+  <div class="strip">
+    <div class="wrap">
+      <span>Built for the Home Assistant ecosystem</span>
+      <span>•</span>
+      <span>Android TV</span>
+      <span>•</span>
+      <span>NVIDIA Shield</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Features</div>
+        <h2>Two halves of a smart-home TV</h2>
+        <p>Control Home Assistant from the couch, and let Home Assistant reach back out to your TV — notifications, cameras, and voice.</p>
+      </div>
+      <div class="features">
+        <div class="card">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="M18 8h.01M18 12h.01"/></svg></div>
+          <h3>Overlay control sidebar</h3>
+          <p>Summon a Home Assistant sidebar over any app with a remote key. Toggle lights, switches, and scenes — navigated entirely by the D-pad.</p>
+          <span class="tag">In the app</span>
+        </div>
+        <div class="card">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+          <h3>Rich notifications</h3>
+          <p>Push toast &amp; banner cards with a title, message, MDI/Iconify/URL icons, custom colors, corner, and size — straight from HA automations.</p>
+          <span class="tag">Pushed from HA</span>
+        </div>
+        <div class="card">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+          <h3>Cameras &amp; media</h3>
+          <p>Show a camera snapshot, a live camera stream, or any image/video URL on the screen — perfect for a doorbell pop-up over your show.</p>
+          <span class="tag">Pushed from HA</span>
+        </div>
+        <div class="card">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg></div>
+          <h3>Text-to-speech &amp; sounds</h3>
+          <p>Announce messages through the TV speakers with audio ducking and queueing, or play chimes / MP3 / WAV with looping and volume control.</p>
+          <span class="tag">Pushed from HA</span>
+        </div>
+        <div class="card">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="8" height="4" rx="2"/><rect x="13" y="6" width="8" height="4" rx="2"/><rect x="3" y="14" width="12" height="4" rx="2"/></svg></div>
+          <h3>Persistent status pills</h3>
+          <p>Pin compact status chips — icon plus text — to a corner like a status bar. Update or clear them by id, and flash them for attention.</p>
+          <span class="tag">Pushed from HA</span>
+        </div>
+        <div class="card">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 4v6c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3>100% local, no cloud</h3>
+          <p>A live WebSocket to your instance and direct LAN push to the TV — no account, no third-party servers, low latency. Handles thousands of entities.</p>
+          <span class="tag">Private by design</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" style="background:var(--bg-alt)">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">How it works</div>
+        <h2>On your TV in three steps</h2>
+        <p>No hub and no extra hardware. If you run Home Assistant and have an Android TV, you're minutes away.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Install the app</h3>
+          <p>Sideload the TV Assist APK on your Android TV. Grant the overlay permission and enable the remote key-capture service.</p>
+        </div>
+        <div class="step">
+          <h3>Connect Home Assistant</h3>
+          <p>Create a long-lived token, then enter your HA URL right on the TV — or <b>from your phone</b> via a temporary link the TV shows on screen.</p>
+        </div>
+        <div class="step">
+          <h3>Star entities &amp; go</h3>
+          <p>Pick your favorites for the sidebar and set a trigger key. Add the HA integration to push notifications, cameras, and voice to the TV.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HA INTEGRATION -->
+  <section id="integration">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Home Assistant integration</div>
+        <h2>Push to your TV from any automation</h2>
+        <p>Install the companion <b>TV Assist</b> integration via HACS. Each TV becomes a device you target from a dropdown, with five actions — <code>notify</code>, <code>persistent</code>, <code>clear</code>, <code>speak</code>, and <code>play_sound</code> — all configurable right from the Home Assistant UI.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA / DOWNLOAD -->
+  <section id="download">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Bring Home Assistant to the living room</h2>
+        <p>Install TV Assist on your Android TV and control your smart home from the couch — with notifications, cameras, and voice pushed right to the screen.</p>
+        <div class="hero-cta" style="justify-content:center">
+          <a class="btn btn-primary" href="https://github.com/manjotsc/tvassist_android/releases" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5V3.5c0-.6.7-1 1.2-.6l14 8.5c.5.3.5 1 0 1.3l-14 8.5c-.5.3-1.2-.1-1.2-.7z"/></svg>
+            Download the app (APK)
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/manjotsc/ha-tvassist" target="_blank" rel="noopener">Get the HA integration</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="background:var(--bg-alt)">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">FAQ</div>
+        <h2>Common questions</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Do I need Home Assistant to use TV Assist?</summary>
+          <p>Yes. TV Assist is a companion for Home Assistant — the app connects to your existing instance over a live WebSocket, and the optional integration pushes notifications and media to the TV. Home Assistant itself is free and open source at <a href="https://www.home-assistant.io/" target="_blank" rel="noopener">home-assistant.io</a>.</p>
+        </details>
+        <details>
+          <summary>Which devices does it run on?</summary>
+          <p>TV Assist is built for Android TV — including NVIDIA Shield, most Android TV boxes, and smart TVs.</p>
+        </details>
+        <details>
+          <summary>How do I control Home Assistant from the couch?</summary>
+          <p>Press your chosen remote key to summon the overlay sidebar over whatever app is playing. Navigate with the D-pad and toggle lights, switches, and scenes — then dismiss with BACK or let it auto-close.</p>
+        </details>
+        <details>
+          <summary>Is anything sent to the cloud?</summary>
+          <p>No. TV Assist talks directly to your Home Assistant instance and the TV over your local network — no account, no third-party servers. It's 100% local push, built for low latency.</p>
+        </details>
+        <details>
+          <summary>How do notifications, cameras, and voice reach the TV?</summary>
+          <p>Install the TV Assist integration in Home Assistant (via HACS). Your automations call actions like <code>tv_assist.notify</code> or <code>tv_assist.speak</code>, targeting a specific TV — to show a toast, pop a camera snapshot or live stream, pin a status pill, or announce a message through the speakers.</p>
+        </details>
+        <details>
+          <summary>Can I set it up without typing on the TV?</summary>
+          <p>Yes. During onboarding the TV can start a temporary web server and show you a link (e.g. <code>http://&lt;tv-ip&gt;:8484</code>). Open it on your phone or laptop, paste your HA URL and token, and submit — the server shuts off automatically once the TV connects.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="#top">
+            <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="slabFoot" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#5FD8FF"/><stop offset="1" stop-color="#0E9AD6"/></linearGradient></defs><path d="M22,0 H78 A22,22 0 0 1 100,22 V78 A22,22 0 0 1 78,100 H22 A22,22 0 0 1 0,78 V22 A22,22 0 0 1 22,0 Z" fill="url(#slabFoot)"/><path d="M35,35 H65 A15,15 0 0 1 80,50 A15,15 0 0 1 65,65 H35 A15,15 0 0 1 20,50 A15,15 0 0 1 35,35 Z" fill="#FFFFFF"/><path d="M53,50 a12,12 0 1 0 24,0 a12,12 0 1 0 -24,0 Z" fill="#0E9AD6"/></svg>
+            <span>TV&nbsp;<b>Assist</b></span>
+          </a>
+          <p>Home Assistant on the big screen — a couch-side control sidebar, plus notifications, cameras, and voice on any Android TV.</p>
+        </div>
+        <div class="foot-cols">
+          <div class="foot-col">
+            <h4>Product</h4>
+            <a href="#features">Features</a>
+            <a href="#how">How it works</a>
+            <a href="#integration">HA integration</a>
+            <a href="#download">Download</a>
+          </div>
+          <div class="foot-col">
+            <h4>Resources</h4>
+            <a href="#faq">FAQ</a>
+            <a href="https://www.home-assistant.io/" target="_blank" rel="noopener">Home Assistant</a>
+            <a href="https://hacs.xyz/" target="_blank" rel="noopener">HACS</a>
+          </div>
+          <div class="foot-col">
+            <h4>Project</h4>
+            <a href="https://github.com/manjotsc/tvassist_android" target="_blank" rel="noopener">App on GitHub</a>
+            <a href="https://github.com/manjotsc/ha-tvassist" target="_blank" rel="noopener">Integration on GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> TV Assist · Apache 2.0-licensed &amp; open source.</span>
+        <span class="foot-note">Not affiliated with or endorsed by Home Assistant or the Open Home Foundation. Home Assistant is a trademark of the Open Home Foundation.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle (respects system, remembers choice)
+    (function(){
+      var root=document.documentElement, btn=document.getElementById('themeBtn');
+      var stored=null; try{stored=localStorage.getItem('tva-theme');}catch(e){}
+      if(stored){root.setAttribute('data-theme',stored);}
+      function icon(){
+        var dark = root.getAttribute('data-theme')==='dark' ||
+          (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.getElementById('themeIcon').innerHTML = dark
+          ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+          : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+      }
+      icon();
+      btn.addEventListener('click',function(){
+        var cur = root.getAttribute('data-theme');
+        if(!cur){ cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light'; }
+        var next = cur==='dark' ? 'light':'dark';
+        root.setAttribute('data-theme',next);
+        try{localStorage.setItem('tva-theme',next);}catch(e){}
+        icon();
+      });
+    })();
+
+    // Mobile menu
+    (function(){
+      var mb=document.getElementById('menuBtn'), mm=document.getElementById('mobileMenu');
+      mb.addEventListener('click',function(){
+        var open=mm.classList.toggle('open');
+        mb.setAttribute('aria-expanded', open?'true':'false');
+      });
+      mm.addEventListener('click',function(e){ if(e.target.tagName==='A'){ mm.classList.remove('open'); } });
+    })();
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
